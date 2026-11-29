@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>URL 発行</title>
+<style>
+body{margin:0;background:#08090c;color:#e9ebf2;font-family:-apple-system,"Noto Sans JP",sans-serif;padding:22px 16px}
+h1{font-size:16px;margin:0 0 14px}
+.row{display:flex;gap:8px;margin-bottom:16px}
+input{width:70px;background:#0a0d12;border:1px solid #232932;border-radius:10px;
+  color:#e9ebf2;padding:12px;font-size:16px;outline:none;text-align:center;font-family:inherit}
+button{flex:1;border:0;border-radius:10px;padding:12px;font-size:14px;font-weight:800;color:#fff;
+  background:linear-gradient(140deg,#8f70ff,#5433e3);font-family:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+#out{display:flex;flex-direction:column;gap:8px}
+.item{background:#0f1217;border:1px solid #1d222a;border-radius:10px;padding:10px}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#8f97a6;
+  word-break:break-all;line-height:1.5;margin-bottom:8px}
+.acts{display:flex;gap:6px}
+.acts button{font-size:11px;padding:7px;font-weight:700}
+.acts .cp{background:#1a2130}
+.acts .op{background:#16281f;color:#7ee2b0}
+</style>
+</head>
+<body>
+<h1>URL 発行</h1>
+<div class="row">
+  <input id="n" type="number" value="1" min="1" max="10">
+  <button id="go">発行</button>
+</div>
+<div id="out"></div>
+<script>
+var k = location.search;
+document.getElementById("go").onclick = function () {
+  var b = this;
+  b.disabled = true;
+  b.textContent = "発行中…";
+  fetch("/gen" + k, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ count: document.getElementById("n").value })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    b.disabled = false;
+    b.textContent = "発行";
+    if (!j.ok) return alert("失敗");
+    j.urls.forEach(function (u) {
+      var el = document.createElement("div");
+      el.className = "item";
+      el.innerHTML = '<div class="url"></div><div class="acts">' +
+        '<button class="cp">コピー</button><button class="op">開く</button></div>';
+      el.querySelector(".url").textContent = u;
+      el.querySelector(".cp").onclick = function () {
+        navigator.clipboard.writeText(u);
+        this.textContent = "済";
+      };
+      el.querySelector(".op").onclick = function () { open(u, "_blank"); };
+      document.getElementById("out").prepend(el);
+    });
+  }).catch(function () {
+    b.disabled = false;
+    b.textContent = "発行";
+  });
+};
+</script>
+</body>
+</html>
