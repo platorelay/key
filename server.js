@@ -32,7 +32,7 @@ const CAP = new Map();
 const GEN_TTL = 7 * 24 * 3600 * 1000;
 const GEN_KEY = process.env.GEN_KEY || "";
 const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
-const TOKEN_BYTES = 140;
+const TOKEN_BYTES = 560;
 const CAP_MAX = 200;
 
 if (!HOOK) console.warn("DISCORD_WEBHOOK 未設定");
